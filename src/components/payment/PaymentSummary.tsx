@@ -4,7 +4,40 @@
 import { useCart } from "@/context/CartContext";
 import { calculateCartPricing } from "@/utils/pricing";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const SHIPPING_PRICES: Record<string, number> = {
+  monufia: 50,
+
+  cairo: 70,
+  giza: 70,
+
+  sharqia: 80,
+  gharbia: 80,
+  dakahlia: 80,
+  qalyubia: 80,
+  kafr_elsheikh: 80,
+  beheira: 80,
+  damietta: 80,
+  port_said: 80,
+  ismailia: 80,
+  suez: 80,
+  alexandria: 80,
+
+  fayoum: 90,
+  beni_suef: 90,
+  minya: 90,
+  assiut: 90,
+  sohag: 90,
+  qena: 90,
+  luxor: 90,
+  aswan: 90,
+
+  south_sinai: 120,
+  red_sea: 120,
+  matrouh: 120,
+  new_valley: 120,
+};
 
 export default function PaymentSummary() {
   const { cart, clearCart } = useCart();
@@ -12,8 +45,37 @@ export default function PaymentSummary() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [governorate, setGovernorate] = useState("");
 
   const pricing = calculateCartPricing(cart);
+
+  useEffect(() => {
+    const updateGovernorate = () => {
+      const savedData = localStorage.getItem("checkoutData");
+
+      if (savedData) {
+        try {
+          const customerData = JSON.parse(savedData);
+          setGovernorate(customerData.governorate || "");
+        } catch {
+          setGovernorate("");
+        }
+      } else {
+        setGovernorate("");
+      }
+    };
+
+    updateGovernorate();
+
+    window.addEventListener("storage", updateGovernorate);
+
+    return () => {
+      window.removeEventListener("storage", updateGovernorate);
+    };
+  }, []);
+
+  const shippingPrice = SHIPPING_PRICES[governorate] ?? 0;
+  const total = pricing.subtotal + shippingPrice;
 
   const handleOrder = async () => {
     if (loading) return;
@@ -48,10 +110,14 @@ export default function PaymentSummary() {
         return;
       }
 
-      // Create order data
+      if (SHIPPING_PRICES[customerData.governorate] === undefined) {
+        setError("Please select a valid governorate.");
+        router.push("/checkout");
+        return;
+      }
+
       const orderData = {
         ...customerData,
-
         items: cart.map((item) => ({
           product: item.product._id,
           quantity: item.quantity,
@@ -60,9 +126,8 @@ export default function PaymentSummary() {
         })),
       };
 
-      // Send order to backend without login
       const res = await fetch(
-        "https://velvet-backend-production-7df547eb.up.railway.app/orders",
+        "https://velvet-backend-production-48685757.up.railway.app/orders",
         {
           method: "POST",
           headers: {
@@ -83,13 +148,9 @@ export default function PaymentSummary() {
         return;
       }
 
-      // Clear cart
       clearCart();
-
-      // Remove checkout information
       localStorage.removeItem("checkoutData");
 
-      // Go to success page
       router.push(`/order-success?id=${data._id}`);
     } catch (error) {
       console.error("ORDER ERROR:", error);
@@ -113,7 +174,13 @@ export default function PaymentSummary() {
 
         <div className="flex justify-between">
           <span>Shipping</span>
-          <span>{pricing.shipping} LE</span>
+          <span>
+            {governorate
+              ? shippingPrice > 0
+                ? `${shippingPrice} LE`
+                : "Unavailable"
+              : "Select governorate"}
+          </span>
         </div>
       </div>
 
@@ -123,7 +190,7 @@ export default function PaymentSummary() {
         <span>Total</span>
 
         <span className="text-[#8B1E1E]">
-          {pricing.total.toFixed(2)} LE
+          {total.toFixed(2)} LE
         </span>
       </div>
 
