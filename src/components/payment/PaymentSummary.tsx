@@ -50,29 +50,25 @@ export default function PaymentSummary() {
   const pricing = calculateCartPricing(cart);
 
   useEffect(() => {
-    const updateGovernorate = () => {
-      const savedData = localStorage.getItem("checkoutData");
+  const updateGovernorate = () => {
+    const savedData = localStorage.getItem("checkoutData");
 
-      if (savedData) {
-        try {
-          const customerData = JSON.parse(savedData);
-          setGovernorate(customerData.governorate || "");
-        } catch {
-          setGovernorate("");
-        }
-      } else {
-        setGovernorate("");
-      }
-    };
+    if (savedData) {
+      const customerData = JSON.parse(savedData);
+      setGovernorate(customerData.governorate || "");
+    } else {
+      setGovernorate("");
+    }
+  };
 
-    updateGovernorate();
+  updateGovernorate();
 
-    window.addEventListener("storage", updateGovernorate);
+  window.addEventListener("checkoutDataUpdated", updateGovernorate);
 
-    return () => {
-      window.removeEventListener("storage", updateGovernorate);
-    };
-  }, []);
+  return () => {
+    window.removeEventListener("checkoutDataUpdated", updateGovernorate);
+  };
+}, []);
 
   const shippingPrice = SHIPPING_PRICES[governorate] ?? 0;
   const total = pricing.subtotal + shippingPrice;

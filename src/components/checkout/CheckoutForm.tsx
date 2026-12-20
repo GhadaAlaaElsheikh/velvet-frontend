@@ -90,6 +90,7 @@ export default function CheckoutForm() {
       "checkoutData",
       JSON.stringify(updatedData)
     );
+    window.dispatchEvent(new Event("checkoutDataUpdated"));
   };
 
   return (
