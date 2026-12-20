@@ -15,8 +15,8 @@ export default function OrderSummary() {
     0
   );
 
-  const shipping = cart.length > 0 ? 40 : 0;
-  const total = subtotal + shipping;
+ 
+  const total = subtotal ;
 
   const handleCheckout = () => {
     if (cart.length === 0) return;
@@ -102,8 +102,10 @@ export default function OrderSummary() {
 
             <div className="flex justify-between">
               <span>Shipping</span>
-              <span>{shipping.toFixed(2)} LE</span>
-            </div>
+                   <span className="text-sm text-gray-500">
+                   Calculated at checkout 
+                   </span>
+    </div>
           </div>
 
           <div className="my-8 border-t" />
