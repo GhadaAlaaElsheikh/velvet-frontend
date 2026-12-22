@@ -16,6 +16,9 @@ export type CartItem = {
   quantity: number;
   price: number;
   scent?: string;
+  type?: "regular" | "discover";
+  discoverProducts?: Product[];
+  discoverGroupId?: string;
 };
 
 type CartContextType = {
@@ -28,6 +31,8 @@ type CartContextType = {
     quantity: number,
     scent?: string
   ) => void;
+
+  addDiscoverToCart: (products: Product[]) => void;
 
   removeFromCart: (index: number) => void;
   increaseQuantity: (index: number) => void;
@@ -54,6 +59,7 @@ export function CartProvider({
     setCart((prev) => {
       const existingItem = prev.find(
         (item) =>
+          item.type !== "discover" &&
           item.product._id === product._id &&
           item.size === size &&
           item.scent === scent
@@ -61,6 +67,7 @@ export function CartProvider({
 
       if (existingItem) {
         return prev.map((item) =>
+          item.type !== "discover" &&
           item.product._id === product._id &&
           item.size === size &&
           item.scent === scent
@@ -80,9 +87,32 @@ export function CartProvider({
           quantity,
           price,
           scent,
+          type: "regular",
         },
       ];
     });
+  };
+
+  const addDiscoverToCart = (products: Product[]) => {
+    if (products.length !== 4) return;
+
+    const uniqueIds = new Set(
+      products.map((product) => product._id)
+    );
+
+    if (uniqueIds.size !== 4) return;
+
+    const discoverItem: CartItem = {
+      product: products[0],
+      size: "3 ML",
+      quantity: 1,
+      price: 120,
+      type: "discover",
+      discoverProducts: products,
+      discoverGroupId: crypto.randomUUID(),
+    };
+
+    setCart((prev) => [...prev, discoverItem]);
   };
 
   const removeFromCart = (index: number) => {
@@ -92,7 +122,7 @@ export function CartProvider({
   const increaseQuantity = (index: number) => {
     setCart((prev) =>
       prev.map((item, i) =>
-        i === index
+        i === index && item.type !== "discover"
           ? { ...item, quantity: item.quantity + 1 }
           : item
       )
@@ -102,11 +132,10 @@ export function CartProvider({
   const decreaseQuantity = (index: number) => {
     setCart((prev) =>
       prev.map((item, i) =>
-        i === index
+        i === index && item.type !== "discover"
           ? {
               ...item,
-              quantity:
-                item.quantity > 1 ? item.quantity - 1 : 1,
+              quantity: item.quantity > 1 ? item.quantity - 1 : 1,
             }
           : item
       )
@@ -122,6 +151,7 @@ export function CartProvider({
       value={{
         cart,
         addToCart,
+        addDiscoverToCart,
         removeFromCart,
         increaseQuantity,
         decreaseQuantity,

@@ -6,6 +6,10 @@ import { calculateCartPricing } from "@/utils/pricing";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://velvet-backend-production-48685757.up.railway.app";
+
 const SHIPPING_PRICES: Record<string, number> = {
   monufia: 50,
 
@@ -35,7 +39,9 @@ const SHIPPING_PRICES: Record<string, number> = {
 
   south_sinai: 120,
   red_sea: 120,
+  hurghada: 120,
   matrouh: 120,
+  sharm_elsheikh: 120,
   new_valley: 120,
 };
 
@@ -50,25 +56,31 @@ export default function PaymentSummary() {
   const pricing = calculateCartPricing(cart);
 
   useEffect(() => {
-  const updateGovernorate = () => {
-    const savedData = localStorage.getItem("checkoutData");
+    const updateGovernorate = () => {
+      const savedData = localStorage.getItem("checkoutData");
 
-    if (savedData) {
-      const customerData = JSON.parse(savedData);
-      setGovernorate(customerData.governorate || "");
-    } else {
-      setGovernorate("");
-    }
-  };
+      if (savedData) {
+        const customerData = JSON.parse(savedData);
+        setGovernorate(customerData.governorate || "");
+      } else {
+        setGovernorate("");
+      }
+    };
 
-  updateGovernorate();
+    updateGovernorate();
 
-  window.addEventListener("checkoutDataUpdated", updateGovernorate);
+    window.addEventListener(
+      "checkoutDataUpdated",
+      updateGovernorate
+    );
 
-  return () => {
-    window.removeEventListener("checkoutDataUpdated", updateGovernorate);
-  };
-}, []);
+    return () => {
+      window.removeEventListener(
+        "checkoutDataUpdated",
+        updateGovernorate
+      );
+    };
+  }, []);
 
   const shippingPrice = SHIPPING_PRICES[governorate] ?? 0;
   const total = pricing.subtotal + shippingPrice;
@@ -89,7 +101,9 @@ export default function PaymentSummary() {
         localStorage.getItem("checkoutData");
 
       if (!checkoutDataString) {
-        setError("Please complete your checkout information first.");
+        setError(
+          "Please complete your checkout information first."
+        );
         router.push("/checkout");
         return;
       }
@@ -106,32 +120,88 @@ export default function PaymentSummary() {
         return;
       }
 
-      if (SHIPPING_PRICES[customerData.governorate] === undefined) {
+      if (
+        SHIPPING_PRICES[customerData.governorate] === undefined
+      ) {
         setError("Please select a valid governorate.");
         router.push("/checkout");
         return;
       }
 
+      // Convert cart items into backend order items
+      const orderItems = cart.flatMap((item) => {
+        // Discover Collection
+        if (item.type === "discover") {
+          if (
+            !item.discoverProducts ||
+            item.discoverProducts.length !== 4 ||
+            !item.discoverGroupId
+          ) {
+            throw new Error(
+              "Invalid Discover Collection. Please select 4 perfumes again."
+            );
+          }
+
+          const uniqueIds = new Set(
+            item.discoverProducts.map((product) => product._id)
+          );
+
+          if (uniqueIds.size !== 4) {
+            throw new Error(
+              "Discover Collection must contain 4 different perfumes."
+            );
+          }
+
+          return item.discoverProducts.map((product) => ({
+            product: product._id,
+            quantity: 1,
+            size: "3 ML",
+            itemType: "discover",
+            discoverGroupId: item.discoverGroupId,
+          }));
+        }
+
+        // Regular Product
+        return [
+          {
+            product: item.product._id,
+            quantity: item.quantity,
+            size: item.size,
+            itemType: "regular",
+            ...(item.scent && { scent: item.scent }),
+          },
+        ];
+      });
+
+      const hasDiscover = orderItems.some(
+        (item) => item.itemType === "discover"
+      );
+
+      const hasRegular = orderItems.some(
+        (item) => item.itemType === "regular"
+      );
+
+      let orderType = "regular";
+
+      if (hasDiscover && hasRegular) {
+        orderType = "mixed";
+      } else if (hasDiscover) {
+        orderType = "discover";
+      }
+
       const orderData = {
         ...customerData,
-        items: cart.map((item) => ({
-          product: item.product._id,
-          quantity: item.quantity,
-          size: item.size,
-          ...(item.scent && { scent: item.scent }),
-        })),
+        orderType,
+        items: orderItems,
       };
 
-      const res = await fetch(
-        "https://velvet-backend-production-48685757.up.railway.app/orders",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(orderData),
-        }
-      );
+      const res = await fetch(`${API_URL}/orders`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(orderData),
+      });
 
       const data = await res.json();
 
@@ -150,7 +220,12 @@ export default function PaymentSummary() {
       router.push(`/order-success?id=${data._id}`);
     } catch (error) {
       console.error("ORDER ERROR:", error);
-      setError("Something went wrong.");
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+      );
     } finally {
       setLoading(false);
     }

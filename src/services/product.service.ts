@@ -79,3 +79,36 @@ export async function getProductById(id: string) {
     scents: product.scents || [],
   };
 }
+
+export async function getDiscoverProducts() {
+  const url = `${API_URL}/orders/discover/products`;
+
+  try {
+    const res = await fetch(url, {
+      next: { revalidate: 60 },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Failed to fetch Discover products: ${res.status}`);
+    }
+
+    const products = await res.json();
+
+    return products.map((product: any) => ({
+      _id: product._id,
+      name: product.name,
+      description: product.description,
+      price: product.price,
+      images: product.images,
+      detailsImage:
+        product.detailsImage || product.images?.[0] || "",
+      category: "Perfumes",
+      gender: product.gender,
+      stock: product.stock,
+      scents: product.scents || [],
+    }));
+  } catch (error) {
+    console.error("GET DISCOVER PRODUCTS ERROR:", error);
+    throw error;
+  }
+}
