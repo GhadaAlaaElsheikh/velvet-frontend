@@ -18,7 +18,7 @@ export default function OrderSummary() {
  
   const total = subtotal ;
 
-  const handleCheckout = () => {
+  const handleCheckout = () => {  
     if (cart.length === 0) return;
 
     router.push("/checkout");

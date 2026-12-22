@@ -1,10 +1,8 @@
-
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
-import { calculateCartPricing } from "@/utils/pricing";
 import { toast } from "sonner";
 import BackButton from "@/components/ui/BackButton";
 
@@ -15,8 +13,6 @@ export default function CartPage() {
     increaseQuantity,
     decreaseQuantity,
   } = useCart();
-
-  const pricing = calculateCartPricing(cart);
 
   const handleRemove = (index: number) => {
     const item = cart[index];
@@ -53,138 +49,100 @@ export default function CartPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-10 lg:grid-cols-[1fr_350px]">
+          <div className="w-full">
             {/* Cart Items */}
             <div className="space-y-6">
-              {cart.map((item, index) => {
-                const pricedItem = pricing.items[index];
+              {cart.map((item, index) => (
+                <div
+                  key={`${item.product._id}-${item.size}-${item.scent || "default"}`}
+                  className="flex flex-col gap-5 rounded-xl bg-white p-5 shadow-sm sm:flex-row sm:items-center"
+                >
+                  {/* Product Image */}
+                  <Image
+                    src={
+                      item.product.images?.[0] ||
+                      "/images/placeholder.png"
+                    }
+                    alt={item.product.name}
+                    width={120}
+                    height={120}
+                    className="h-[120px] w-[120px] rounded-lg object-cover"
+                  />
 
-                return (
-                  <div
-                    key={`${item.product._id}-${item.size}-${item.scent || "default"}`}
-                    className="flex flex-col gap-5 rounded-xl bg-white p-5 shadow-sm sm:flex-row sm:items-center"
-                  >
-                    {/* Product Image */}
-                    <Image
-                      src={
-                        item.product.images?.[0] ||
-                        "/images/placeholder.png"
-                      }
-                      alt={item.product.name}
-                      width={120}
-                      height={120}
-                      className="h-[120px] w-[120px] rounded-lg object-cover"
-                    />
+                  {/* Product Info */}
+                  <div className="flex-1">
+                    <h2 className="text-xl font-semibold text-[#8B1E1E]">
+                      {item.product.name}
+                    </h2>
 
-                    {/* Product Info */}
-                    <div className="flex-1">
-                      <h2 className="text-xl font-semibold text-[#8B1E1E]">
-                        {item.product.name}
-                      </h2>
-
-                      {item.scent && (
-                        <p className="mt-2 text-sm font-medium text-[#8B1E1E]">
-                          Scent: {item.scent}
-                        </p>
-                      )}
-
-                      <p className="mt-2 text-gray-600">
-                        Size: {item.size}
+                    {item.scent && (
+                      <p className="mt-2 text-sm font-medium text-[#8B1E1E]">
+                        Scent: {item.scent}
                       </p>
+                    )}
 
-                      <p className="mt-2 text-gray-500">
-                        Price: {item.price} LE
-                      </p>
+                    <p className="mt-2 text-gray-600">
+                      Size: {item.size}
+                    </p>
 
-                      {/* Quantity */}
-                      <div className="mt-4 flex w-fit items-center overflow-hidden rounded-md border">
-                        <button
-                          type="button"
-                          onClick={() => decreaseQuantity(index)}
-                          className="px-4 py-2 text-xl transition hover:bg-gray-100"
-                        >
-                          −
-                        </button>
+                    <p className="mt-2 text-gray-500">
+                      Price: {item.price} LE
+                    </p>
 
-                        <span className="border-x px-6 py-2">
-                          {item.quantity}
-                        </span>
+                    {/* Quantity */}
+                    <div className="mt-4 flex w-fit items-center overflow-hidden rounded-md border">
+                      <button
+                        type="button"
+                        onClick={() => decreaseQuantity(index)}
+                        className="px-4 py-2 text-xl transition hover:bg-gray-100"
+                      >
+                        −
+                      </button>
 
-                        <button
-                          type="button"
-                          onClick={() => increaseQuantity(index)}
-                          className="px-4 py-2 text-xl transition hover:bg-gray-100"
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Price + Remove */}
-                    <div className="flex flex-row items-center justify-between gap-5 sm:flex-col sm:items-end">
-                      <p className="text-2xl font-bold text-[#8B1E1E]">
-                        {pricedItem.lineTotal.toFixed(2)} LE
-                      </p>
+                      <span className="border-x px-6 py-2">
+                        {item.quantity}
+                      </span>
 
                       <button
                         type="button"
-                        onClick={() => handleRemove(index)}
-                        className="rounded-md bg-red-600 px-4 py-2 text-white transition hover:bg-red-700"
+                        onClick={() => increaseQuantity(index)}
+                        className="px-4 py-2 text-xl transition hover:bg-gray-100"
                       >
-                        Remove
+                        +
                       </button>
                     </div>
                   </div>
-                );
-              })}
+
+                  {/* Price + Remove */}
+                  <div className="flex flex-row items-center justify-between gap-5 sm:flex-col sm:items-end">
+                    <p className="text-2xl font-bold text-[#8B1E1E]">
+                      {(item.price * item.quantity).toFixed(2)} LE
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(index)}
+                      className="rounded-md bg-red-600 px-4 py-2 text-white transition hover:bg-red-700"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
 
-            {/* Order Summary */}
-            <div className="h-fit rounded-xl bg-white p-6 shadow-sm">
-              <h2 className="mb-6 text-2xl font-semibold text-velvet-dark">
-                Order Summary
-              </h2>
-
-              <div className="flex items-center justify-between border-b pb-4">
-                <span className="text-gray-600">
-                  Subtotal
-                </span>
-
-                <span className="font-semibold">
-                  {pricing.subtotal.toFixed(2)} LE
-                </span>
-              </div>
-
-              <div className="mt-4 flex items-center justify-between border-b pb-4">
-                <span className="text-gray-600">
-                  Shipping
-                </span>
-
-                <span className="font-semibold">
-                  {pricing.shipping} LE
-                </span>
-              </div>
-
-              <div className="mt-5 flex items-center justify-between">
-                <span className="text-lg font-semibold">
-                  Total
-                </span>
-
-                <span className="text-2xl font-bold text-[#8B1E1E]">
-                  {pricing.total.toFixed(2)} LE
-                </span>
-              </div>
-
+            {/* Cart Actions */}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/checkout"
-                className="mt-6 block w-full rounded-md bg-[#8B1E1E] py-4 text-center font-medium text-white transition hover:bg-[#6F1515]"
+                className="block w-full rounded-md bg-[#8B1E1E] py-4 text-center font-medium text-white transition hover:bg-[#6F1515]"
               >
                 Proceed to Checkout
               </Link>
 
               <Link
                 href="/shop"
-                className="mt-3 block w-full rounded-md border border-[#8B1E1E] py-4 text-center font-medium text-[#8B1E1E] transition hover:bg-[#8B1E1E] hover:text-white"
+                className="block w-full rounded-md border border-[#8B1E1E] py-4 text-center font-medium text-[#8B1E1E] transition hover:bg-[#8B1E1E] hover:text-white"
               >
                 Continue Shopping
               </Link>
