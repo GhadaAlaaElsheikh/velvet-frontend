@@ -147,16 +147,6 @@ export default function PaymentSummary() {
             );
           }
 
-          const uniqueIds = new Set(
-            item.discoverProducts.map((product) => product._id)
-          );
-
-          if (uniqueIds.size !== 4) {
-            throw new Error(
-              "Discover Collection must contain 4 different perfumes."
-            );
-          }
-
           return item.discoverProducts.map((product) => ({
             product: product._id,
             quantity: 1,
