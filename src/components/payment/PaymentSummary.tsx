@@ -12,10 +12,8 @@ const API_URL =
 
 const SHIPPING_PRICES: Record<string, number> = {
   monufia: 50,
-
   cairo: 70,
   giza: 70,
-
   sharqia: 80,
   gharbia: 80,
   dakahlia: 80,
@@ -27,7 +25,6 @@ const SHIPPING_PRICES: Record<string, number> = {
   ismailia: 80,
   suez: 80,
   alexandria: 80,
-
   fayoum: 90,
   beni_suef: 90,
   minya: 90,
@@ -36,13 +33,21 @@ const SHIPPING_PRICES: Record<string, number> = {
   qena: 90,
   luxor: 90,
   aswan: 90,
-
   south_sinai: 120,
   red_sea: 120,
   hurghada: 120,
   matrouh: 120,
   sharm_elsheikh: 120,
   new_valley: 120,
+};
+
+type OrderItemPayload = {
+  product: string;
+  quantity: number;
+  size: string;
+  itemType: "discover" | "regular";
+  discoverGroupId?: string;
+  scent?: string;
 };
 
 export default function PaymentSummary() {
@@ -129,7 +134,7 @@ export default function PaymentSummary() {
       }
 
       // Convert cart items into backend order items
-      const orderItems = cart.flatMap((item) => {
+      const orderItems = cart.flatMap<OrderItemPayload>((item) => {
         // Discover Collection
         if (item.type === "discover") {
           if (
@@ -156,7 +161,7 @@ export default function PaymentSummary() {
             product: product._id,
             quantity: 1,
             size: "3 ML",
-            itemType: "discover",
+            itemType: "discover" as const,
             discoverGroupId: item.discoverGroupId,
           }));
         }
@@ -167,7 +172,7 @@ export default function PaymentSummary() {
             product: item.product._id,
             quantity: item.quantity,
             size: item.size,
-            itemType: "regular",
+            itemType: "regular" as const,
             ...(item.scent && { scent: item.scent }),
           },
         ];
