@@ -130,8 +130,7 @@ export default function DiscoverSelector({
           <button
             type="button"
             onClick={handleAddToCart}
-            className="mt-3 w-full rounded-lg bg-velvet-burgundy px-5 py-3 font-medium text-white transition hover:opacity-90"
-          >
+          className="mt-3 w-full rounded-lg bg-[#8B1E1E] px-5 py-3 font-medium text-white transition hover:bg-[#721818]">
             Add to Cart - 120 EGP
           </button>
         )}
