@@ -90,6 +90,7 @@ export default function DiscoverSelector({
                         <p className="text-xs font-medium text-velvet-dark">
                           {product.name}
                         </p>
+
                         <p className="mt-1 text-xs text-gray-500">
                           3 ML
                         </p>
@@ -124,15 +125,16 @@ export default function DiscoverSelector({
           {showProducts ? "Hide Perfumes" : "Choose Perfumes"}
         </button>
 
-        {/* Add To Cart */}
-        <button
-          type="button"
-          onClick={handleAddToCart}
-          disabled={selectedProducts.length !== 4}
-          className="mt-3 w-full rounded-lg bg-velvet-burgundy px-5 py-3 font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          Add to Cart - 120 EGP
-        </button>
+        {/* Add To Cart - يظهر بعد اختيار 4 عطور */}
+        {selectedProducts.length === 4 && (
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="mt-3 w-full rounded-lg bg-velvet-burgundy px-5 py-3 font-medium text-white transition hover:opacity-90"
+          >
+            Add to Cart - 120 EGP
+          </button>
+        )}
 
         {added && (
           <p className="mt-3 text-center text-sm text-green-700">

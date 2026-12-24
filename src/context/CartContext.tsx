@@ -93,27 +93,21 @@ export function CartProvider({
     });
   };
 
-  const addDiscoverToCart = (products: Product[]) => {
-    if (products.length !== 4) return;
+const addDiscoverToCart = (products: Product[]) => {
+  if (products.length !== 4) return;
 
-    const uniqueIds = new Set(
-      products.map((product) => product._id)
-    );
-
-    if (uniqueIds.size !== 4) return;
-
-    const discoverItem: CartItem = {
-      product: products[0],
-      size: "3 ML",
-      quantity: 1,
-      price: 120,
-      type: "discover",
-      discoverProducts: products,
-      discoverGroupId: crypto.randomUUID(),
-    };
-
-    setCart((prev) => [...prev, discoverItem]);
+  const discoverItem: CartItem = {
+    product: products[0],
+    size: "3 ML",
+    quantity: 1,
+    price: 120,
+    type: "discover",
+    discoverProducts: products,
+    discoverGroupId: crypto.randomUUID(),
   };
+
+  setCart((prev) => [...prev, discoverItem]);
+};
 
   const removeFromCart = (index: number) => {
     setCart((prev) => prev.filter((_, i) => i !== index));
