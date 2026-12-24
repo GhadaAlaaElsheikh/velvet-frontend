@@ -39,7 +39,7 @@ export default function DiscoverSection() {
             </p>
 
             <p className="mt-3 text-[#D8B46A]">
-              04 Perfumes <span className="mx-2">•</span> 3 ML Each
+              4 Perfumes <span className="mx-2">•</span> 3 ML Each
             </p>
 
             <p className="mt-3 text-2xl font-semibold text-[#D8B46A]">

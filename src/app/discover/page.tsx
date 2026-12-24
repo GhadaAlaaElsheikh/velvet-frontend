@@ -40,7 +40,7 @@ export default async function DiscoverPage() {
         </div>
       </main>
 
-      <Footer />
+     
     </>
   );
 }
