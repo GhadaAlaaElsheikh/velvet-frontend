@@ -63,58 +63,65 @@ export default function DiscoverSelector({
           120 EGP
         </p>
 
-        {/* Selected Products */}
-        <div className="mt-5">
-          <div className="flex items-center justify-between">
-            <h3 className="font-semibold text-velvet-dark">
-              Your Selection
-            </h3>
+       
+        
+{/* Selected Products */}
+<div className="mt-5">
+  <div className="flex items-center justify-between">
+    <h3 className="font-semibold text-velvet-dark">
+      Your Selection
+    </h3>
 
-            <span className="font-semibold text-velvet-burgundy">
-              {selectedProducts.length} / 4
+    <span className="font-semibold text-velvet-burgundy">
+      {selectedProducts.length} / 4
+    </span>
+  </div>
+
+  <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+    {[0, 1, 2, 3].map((index) => {
+      const product = selectedProducts[index];
+
+      return (
+        <div
+          key={index}
+          className={`relative flex min-h-28 items-center justify-center rounded-lg border p-3 text-center transition ${
+            product
+              ? "border-[#8B1E1E] bg-[#8B1E1E] text-white shadow-md"
+              : "border-dashed border-gray-300 bg-velvet-cream text-gray-400"
+          }`}
+        >
+          {product ? (
+            <>
+              <div>
+                <p className="text-sm font-semibold text-white">
+                  {product.name}
+                </p>
+
+                <p className="mt-2 text-xs text-white/80">
+                  3 ML
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleRemove(index)}
+                className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-white text-lg font-bold text-[#8B1E1E] shadow-md transition hover:bg-gray-100"
+                aria-label={`Remove ${product.name}`}
+              >
+                ×
+              </button>
+            </>
+          ) : (
+            <span className="text-sm">
+              Choose Perfume
             </span>
-          </div>
-
-          <div className="mt-4 grid grid-cols-4 gap-2">
-            {[0, 1, 2, 3].map((index) => {
-              const product = selectedProducts[index];
-
-              return (
-                <div
-                  key={index}
-                  className="relative flex min-h-24 items-center justify-center rounded-lg border border-dashed border-gray-300 bg-velvet-cream p-2 text-center"
-                >
-                  {product ? (
-                    <>
-                      <div>
-                        <p className="text-xs font-medium text-velvet-dark">
-                          {product.name}
-                        </p>
-
-                        <p className="mt-1 text-xs text-gray-500">
-                          3 ML
-                        </p>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(index)}
-                        className="absolute -right-1 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-velvet-burgundy text-white"
-                        aria-label={`Remove ${product.name}`}
-                      >
-                        ×
-                      </button>
-                    </>
-                  ) : (
-                    <span className="text-sm text-gray-400">
-                      Choose
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          )}
         </div>
+      );
+    })}
+  </div>
+</div>
+
 
         {/* Show / Hide Perfumes */}
         <button
